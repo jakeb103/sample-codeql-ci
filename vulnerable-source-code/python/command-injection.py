@@ -20,6 +20,9 @@ def command_injection2():
     subprocess.Popen("ls " + files, shell=True) # $result=BAD
 
 
+SAFE_BASE_DIR = os.path.realpath("/var/app/data")
+
+
 @app.route("/path-exists-not-sanitizer")
 def path_exists_not_sanitizer():
     """os.path.exists is not a sanitizer
@@ -30,5 +33,8 @@ def path_exists_not_sanitizer():
     using the filename `not-there || echo pwned`.
     """
     path = request.args.get('path', '')
-    if os.path.exists(path):
-        os.system("ls " + path) # $result=BAD
+    safe_path = os.path.realpath(os.path.join(SAFE_BASE_DIR, path))
+    if not safe_path.startswith(SAFE_BASE_DIR + os.sep) and safe_path != SAFE_BASE_DIR:
+        return "Access denied", 403
+    if os.path.exists(safe_path):
+        os.system("ls " + safe_path) # $result=BAD
