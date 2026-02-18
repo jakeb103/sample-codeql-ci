@@ -1,7 +1,6 @@
 import re
 import os
 import subprocess
-import shlex
 
 from flask import Flask, request
 app = Flask(__name__)
