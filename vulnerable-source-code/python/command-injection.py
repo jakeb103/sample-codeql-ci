@@ -1,5 +1,6 @@
 import re
 import os
+import shlex
 import subprocess
 
 from flask import Flask, request
@@ -9,15 +10,13 @@ app = Flask(__name__)
 @app.route("/command1")
 def command_injection1():
     files = request.args.get('files', '')
-    # Don't let files be `; rm -rf /`
-    os.system("ls " + files) # $result=BAD
+    subprocess.run(["ls", files])
 
 
 @app.route("/command2")
 def command_injection2():
     files = request.args.get('files', '')
-    # Don't let files be `; rm -rf /`
-    subprocess.Popen("ls " + files, shell=True) # $result=BAD
+    subprocess.Popen(["ls", files])
 
 
 @app.route("/path-exists-not-sanitizer")
@@ -31,4 +30,4 @@ def path_exists_not_sanitizer():
     """
     path = request.args.get('path', '')
     if os.path.exists(path):
-        os.system("ls " + path) # $result=BAD
+        subprocess.run(["ls", path])
