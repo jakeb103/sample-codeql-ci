@@ -30,5 +30,9 @@ def path_exists_not_sanitizer():
     using the filename `not-there || echo pwned`.
     """
     path = request.args.get('path', '')
-    if os.path.exists(path):
-        os.system("ls " + path) # $result=BAD
+    safe_base = os.path.abspath("uploads")
+    abs_path = os.path.realpath(os.path.join(safe_base, path))
+    if not abs_path.startswith(safe_base + os.sep) and abs_path != safe_base:
+        return "Invalid path", 400
+    if os.path.exists(abs_path):
+        os.system("ls " + abs_path)
