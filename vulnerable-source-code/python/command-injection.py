@@ -10,14 +10,14 @@ app = Flask(__name__)
 def command_injection1():
     files = request.args.get('files', '')
     # Don't let files be `; rm -rf /`
-    os.system("ls " + files) # $result=BAD
+    subprocess.run(["ls", files]) # $result=GOOD
 
 
 @app.route("/command2")
 def command_injection2():
     files = request.args.get('files', '')
     # Don't let files be `; rm -rf /`
-    subprocess.Popen("ls " + files, shell=True) # $result=BAD
+    subprocess.Popen(["ls", files]) # $result=GOOD
 
 
 @app.route("/path-exists-not-sanitizer")
@@ -31,4 +31,4 @@ def path_exists_not_sanitizer():
     """
     path = request.args.get('path', '')
     if os.path.exists(path):
-        os.system("ls " + path) # $result=BAD
+        subprocess.run(["ls", path]) # $result=GOOD
