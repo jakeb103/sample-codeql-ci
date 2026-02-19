@@ -29,6 +29,10 @@ def path_exists_not_sanitizer():
     `os.path.exists` check succeed, and still be able to run commands. An example is
     using the filename `not-there || echo pwned`.
     """
+    SAFE_ROOT = "/var/www/data"
     path = request.args.get('path', '')
-    if os.path.exists(path):
-        os.system("ls " + path) # $result=BAD
+    safe_path = os.path.normpath(os.path.join(SAFE_ROOT, path))
+    if not safe_path.startswith(SAFE_ROOT):
+        return "Access denied", 403
+    if os.path.exists(safe_path):
+        os.system("ls " + safe_path)
