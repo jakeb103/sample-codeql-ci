@@ -30,5 +30,9 @@ def path_exists_not_sanitizer():
     using the filename `not-there || echo pwned`.
     """
     path = request.args.get('path', '')
-    if os.path.exists(path):
-        os.system("ls " + path) # $result=BAD
+    safe_root = os.path.normpath(os.path.abspath(os.sep))
+    normalized_path = os.path.normpath(os.path.join(safe_root, path))
+    if not normalized_path.startswith(safe_root):
+        return "Forbidden", 403
+    if os.path.exists(normalized_path):
+        os.system("ls " + normalized_path) # $result=BAD
